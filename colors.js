@@ -2,16 +2,16 @@
 (() => {
   const A = window.Atlas;
   const types = [
-    ['sample','색상 견본','Color Swatch','색 하나를 보여 주고 누르면 선택해.','현재 강조색이나 반복 사용하는 사전 정의 색.','한색을 빠르게 확인할 수 있어. 선택지 전체를 보여 주려면 견본 격자가 필요해.'],
-    ['swatch','견본 격자','Swatch Grid','여러 개의 색상 견본을 배열해 직접 골라.','디자인 토큰, 태그 색, 일관된 팀 색상.','비교가 쉬워. 목록의 색만 선택할 수 있어.'],
-    ['palette','팔레트 선택','Palette Picker','서로 어울리는 색을 팔레트 단위로 바꿔서 봐.','테마, 차트, 일러스트의 색 묶음을 탐색할 때.','묶음의 관계를 확인할 수 있어. 비슷한 색은 이름과 코드도 표시해.'],
-    ['spectrum','색상 영역','Color Area / Spectrum','가로에서는 채도, 세로에서는 밝기 값을 골라.','같은 색조에서 다양한 명암을 직접 찾을 때.','직관적이지만 정확한 값은 숫자 입력이나 키보드용 슬라이더로 보완해.'],
-    ['wheel','색상환','Color Wheel','원의 각도로 색조를 선택해.','주변 색조와의 관계를 보면서 색을 바꿀 때.','색조를 훑기 쉬워. 명암과 채도는 다른 조절이 필요해.'],
-    ['hue','색조 슬라이더','Hue Slider','색조 각도를 한 축에서 바꿔.','채도와 밝기를 유지하며 색만 변경할 때.','키보드로 세밀하게 바꿀 수 있어. 값은 도 단위로 표시해.'],
-    ['alpha','알파 슬라이더','Alpha Slider','색을 유지하면서 색상 자체의 불투명도를 바꿔.','오버레이, 배경색, 반투명 재질.','체크무늬 위에서 비교할 수 있어. 실제 배경에서도 대비를 확인해.'],
-    ['code','색상 코드 입력','Color Field','HEX, RGB, HSL 중 편한 형식으로 값을 입력해.','개발 지시문, 디자인 토큰, 특정 값을 다시 쓸 때.','값이 정확해. 잘못된 형식을 입력하면 오류를 표시해.'],
-    ['native','시스템 색상 선택기','Native Color Picker','브라우저의 기본 색상 입력 컨트롤이 선택기를 열어.','시스템에서 익숙한 색상 선택 동작이 필요할 때.','팔레트와 외형은 운영체제와 브라우저에 따라 달라져.'],
-    ['eye','스포이트','Eyedropper','지원되는 브라우저에서 화면의 한 픽셀을 선택해.','기존 화면에서 보이는 색을 견본으로 가져올 때.','사용자가 직접 시작해야 해. 지원되지 않는 곳에서는 값을 입력하거나 견본을 골라.'],
+    ['sample','색상 견본','Color Swatch','색 하나를 보여 주고 누르면 선택합니다.','현재 강조색이나 반복 사용하는 사전 정의 색.','색 하나를 빠르게 확인할 수 있습니다. 선택지 전체를 보여 주려면 견본 격자가 필요합니다.'],
+    ['swatch','견본 격자','Swatch Grid','여러 개의 색상 견본을 배열해 직접 고르세요.','디자인 토큰, 태그 색, 일관된 팀 색상.','비교가 쉽습니다. 목록의 색만 선택할 수 있습니다.'],
+    ['palette','팔레트 선택','Palette Picker','서로 어울리는 색을 팔레트 단위로 바꿔서 보세요.','테마, 차트, 일러스트의 색 묶음을 탐색할 때.','묶음의 관계를 확인할 수 있습니다. 비슷한 색은 이름과 코드도 표시합니다.'],
+    ['spectrum','색상 영역','Color Area / Spectrum','가로에서는 채도, 세로에서는 밝기 값을 고르세요.','같은 색조에서 다양한 명암을 직접 찾을 때.','직관적이지만 정확한 값은 숫자 입력이나 키보드용 슬라이더로 보완합니다.'],
+    ['wheel','색상환','Color Wheel','원의 각도로 색조를 선택합니다.','주변 색조와의 관계를 보면서 색을 바꿀 때.','색조를 훑기 쉽습니다. 명암과 채도는 다른 조절이 필요합니다.'],
+    ['hue','색조 슬라이더','Hue Slider','색조 각도를 한 축에서 바꿉니다.','채도와 밝기를 유지하며 색만 변경할 때.','키보드로 세밀하게 바꿀 수 있습니다. 값은 도 단위로 표시합니다.'],
+    ['alpha','알파 슬라이더','Alpha Slider','색을 유지하면서 색상 자체의 불투명도를 바꿉니다.','오버레이, 배경색, 반투명 재질.','체크무늬 위에서 비교할 수 있습니다. 실제 배경에서도 대비를 확인합니다.'],
+    ['code','색상 코드 입력','Color Field','HEX, RGB, HSL 중 편한 형식으로 값을 입력합니다.','개발 지시문, 디자인 토큰, 특정 값을 다시 쓸 때.','값이 정확합니다. 잘못된 형식을 입력하면 오류를 표시합니다.'],
+    ['native','시스템 색상 선택기','Native Color Picker','브라우저의 기본 색상 입력 컨트롤이 선택기를 엽니다.','시스템에서 익숙한 색상 선택 동작이 필요할 때.','팔레트와 외형은 운영체제와 브라우저에 따라 달라집니다.'],
+    ['eye','스포이트','Eyedropper','지원되는 브라우저에서 화면의 한 픽셀을 선택합니다.','기존 화면에서 보이는 색을 견본으로 가져올 때.','사용자가 직접 시작해야 합니다. 지원되지 않는 곳에서는 값을 입력하거나 견본을 고르세요.'],
   ];
   const palettes = {
     '기본':['#3478F6','#58876D','#DE8351','#AF62B6','#EFBE4F','#1C2840'],
@@ -63,7 +63,7 @@
       alpha:range('불투명도','alpha',100,'class="alpha-range"'),
       code:'<label class="color-format">형식 <select data-color-format><option>HEX</option><option>RGB</option><option>HSL</option></select></label><label>색상 코드 <input data-color-hex aria-describedby="'+id+'-error" type="text" maxlength="52" spellcheck="false"></label><p id="'+id+'-error" class="color-error" data-color-error role="status"></p>',
       native:'<label class="color-native">기본 색상 선택기 <input type="color" data-native-color></label>',
-      eye:`<button type="button" class="u-action" data-eyedropper ${'EyeDropper' in window?'':'disabled'}>화면에서 색 추출</button><p data-eye-status role="status">${'EyeDropper' in window?'':'이 브라우저에서 화면 색 추출을 지원하지 않아.'}</p>`,
+      eye:`<button type="button" class="u-action" data-eyedropper ${'EyeDropper' in window?'':'disabled'}>화면에서 색 추출</button><p data-eye-status role="status">${'EyeDropper' in window?'':'이 브라우저에서 화면 색 추출을 지원하지 않습니다.'}</p>`,
     };
     root.innerHTML=`<div class="color-lab" data-color-studio data-tabs>
       <div class="color-lab-tabs" role="tablist" aria-label="색상 선택 방식">${types.map(([key,ko])=>`<button type="button" role="tab" id="${id}-${key}-tab" data-color-tab="${key}" aria-controls="${id}-${key}-panel" aria-selected="${key===start}" tabindex="${key===start?0:-1}">${h(ko)}</button>`).join('')}</div>
@@ -122,7 +122,7 @@
     function validate(confirm=false){
       const valid=useRaw(colorField.value,true);
       colorField.setAttribute('aria-invalid',String(confirm&&!valid));
-      error.textContent=confirm&&!valid?'유효한 HEX, RGB 또는 HSL 색상 코드를 넣어 줘.':'';
+      error.textContent=confirm&&!valid?'유효한 HEX, RGB 또는 HSL 색상 코드를 넣어 줍니다.':'';
       if(valid&&confirm)colorField.value=serialize(format.value);
     }
     const lab=$('.color-lab');
@@ -188,10 +188,10 @@
     colorField.addEventListener('change',()=>validate(true));
     colorField.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();validate(true);}});
     $('[data-eyedropper]').addEventListener('click',async()=>{
-      try {const result=await new EyeDropper().open();useRaw(result.sRGBHex);$('[data-eye-status]').textContent='색상을 가져왔어.';}
-      catch {$('[data-eye-status]').textContent='색상 추출을 취소했거나 현재 환경에서 사용할 수 없어.';}
+      try {const result=await new EyeDropper().open();useRaw(result.sRGBHex);$('[data-eye-status]').textContent='색상을 가져왔습니다.';}
+      catch {$('[data-eye-status]').textContent='색상 추출을 취소했거나 현재 환경에서 사용할 수 없습니다.';}
     });
     sync();
   }
-  A.colors={mount,types};
+  A.colors={mount,types,hex,parseColor,hsvFromRGB,rgbFromHSV};
 })();

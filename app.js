@@ -3,7 +3,7 @@
   const A=window.Atlas;
   const h=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   A.html=h;
-  const activeStyleKeys=new Set(['flat2','glass','material-you','neo-brutal']);
+  const activeStyleKeys=new Set(A.styleLab.styles.map(([key])=>key));
   for(const [index,[key,ko,en,definition,use,caution]] of A.colors.types.entries()){
     A.components.push({
       id:'CMP-'+(1101+index),key:'color-'+key,ko,en,definition,use,caution,kind:'component',
@@ -14,7 +14,7 @@
   const baseColor=A.components.find(item=>item.id==='CMP-0022');
   baseColor.implementation='실습 가능';
   baseColor.related.push(...A.components.filter(item=>item.colorMode).map(item=>item.id));
-  const allRaw=[...A.components,...A.styles,...A.motions,...A.pendingMotions,...A.patterns,...A.layouts,...A.effects];
+  const allRaw=[...A.foundations.items,...A.components,...A.styles,...A.motions,...A.pendingMotions,...A.patterns,...A.layouts,...A.effects];
   const all=allRaw.filter(x=>x.kind!=='style'||activeStyleKeys.has(x.key));
   A.byId=new Map(allRaw.map(x=>[x.id,x]));
   for(const [source,ids] of Object.entries(A.videoRefs||{}))for(const id of ids){const item=A.byId.get(id);if(item&&!item.sources.includes(source))item.sources.push(source);}
@@ -22,11 +22,13 @@
   const status=document.getElementById('app-status');
   const storageKey='UI2YA.settings.v02'; // migrate existing local preferences
   const saved=(()=>{try{return JSON.parse(localStorage.getItem(storageKey))||{};}catch{return {};}})();
-  const initial={barShape:'auto',railCompact:false,style:'flat2',mode:'system',density:'normal',opacity:76,blur:15,palette:'plum',backdrop:'cool',colors:{},backgrounds:{},surfaces:{},favorites:[],prompt:{components:[],motions:[],examples:{},preset:null},labMotion:'MOT-0004',paused:false};
+  const initial={barShape:'auto',railCompact:false,style:'flat2',mode:'system',density:'normal',opacity:76,blur:15,palette:'plum',backdrop:'cool',...A.styleLab.glassDefaults,colors:{},backgrounds:{},surfaces:{},favorites:[],prompt:{components:[],motions:[],examples:{},preset:null},studio:{},labMotion:'MOT-0004',paused:false};
   const state={...initial,...saved,colors:saved.colors||{},backgrounds:saved.backgrounds||{},surfaces:saved.surfaces||{},prompt:{...initial.prompt,...saved.prompt}};
   if(saved.motionSettings&&typeof saved.motionSettings==='object')A.motionSettings=saved.motionSettings;
   state.motionSettings=A.motionSettings;
-  const styleList=['flat2','glass','material-you','neo-brutal'].map(key=>A.styles.find(s=>s.key===key)).filter(Boolean);
+  if(saved.scrollSettings&&typeof saved.scrollSettings==='object')A.scrollSettings=saved.scrollSettings;
+  state.scrollSettings=A.scrollSettings;
+  const styleList=[...activeStyleKeys].map(key=>A.styles.find(s=>s.key===key));
   const selectedStyle=()=>styleList.find(s=>s.key===state.style)||styleList[0];
   if(!styleList.some(s=>s.key===state.style))state.style=styleList[0].key;
   const favorites=new Set(state.favorites.filter(id=>A.byId.has(id)));
@@ -37,24 +39,24 @@
   const inputFamilies=[{id:'text',name:'텍스트 입력',items:['text','textarea','search','password','number','counter']},{id:'choice',name:'선택·값 입력',items:['combobox','date','time','date-range','color','file']},{id:'advanced',name:'구조화 입력',items:['tags','otp','inline','validation','dropzone']}];
   const inputChoice={text:'text',choice:'color',advanced:'tags'};
   const featuredIds=['CMP-0006','CMP-0035','CMP-0043','CMP-0047','CMP-0029','CMP-0051'];
-  const names={catalog:'컴포넌트',search:'검색 결과',motion:'모션 실험실',layout:'레이아웃',pattern:'UX 패턴',effect:'시각 효과',references:'프로젝트 정보',favorites:'즐겨찾기',icons:'아이콘 라이브러리'};
-  let currentRoute='',disposers=[],observer,liveStage=null,noticeTimer,previewController;
+  const names={foundations:'디자인 기초',catalog:'컴포넌트',search:'검색 결과',motion:'모션 실험실',layout:'레이아웃',pattern:'UX 패턴',effect:'시각 효과',references:'프로젝트 정보',favorites:'즐겨찾기',icons:'아이콘 라이브러리',skills:'AI 디자인 스킬',studio:'컴포넌트 스튜디오',desktop:'데스크톱 인터랙션'};
+  let currentRoute='',disposers=[],observer,liveStage=null,noticeTimer,previewController,studio;
   let tabFocus='';
   function store(){try{state.favorites=[...favorites];localStorage.setItem(storageKey,JSON.stringify(state));return true;}catch{return false;}}
   const ui=(str)=>document.querySelector(str);
   ui('.skip').addEventListener('click',event=>{event.preventDefault();main.focus();});
   function notify(message){clearTimeout(noticeTimer);status.textContent=message;status.classList.add('visible');noticeTimer=setTimeout(()=>status.classList.remove('visible'),2400);}
   A.copy=async(text,fallback)=>{
-    try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);notify('클립보드에 복사했어.');return true;}}catch{}
+    try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);notify('클립보드에 복사했습니다.');return true;}}catch{}
     // Works in browsers where Clipboard API is unavailable (e.g. local file pages).
     const tmp=document.createElement('textarea');tmp.value=text;tmp.readOnly=true;tmp.setAttribute('aria-label','복사할 개발 지시문');
     tmp.style.cssText='position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:.01;z-index:9999';document.body.append(tmp);tmp.focus();tmp.select();
     let ok=false;try{ok=!!document.execCommand?.('copy');}catch{}tmp.remove();
-    if(ok){notify('클립보드에 복사했어.');return true;}
+    if(ok){notify('클립보드에 복사했습니다.');return true;}
     const dock=ui('#dock-content');if(dock?.hidden){dock.hidden=false;ui('#dock-toggle').setAttribute('aria-expanded','true');ui('#prompt-dock').classList.add('is-open');}
     const manual=fallback||ui('#prompt-output');
     manual.hidden=false;manual.value=text;manual.focus();manual.select();
-    notify('자동 복사가 제한됐어. 표시된 내용을 선택해 복사해 줘.');return false;
+    notify('자동 복사가 제한되었습니다. 표시된 내용을 직접 복사하세요.');return false;
   };
 
   function hexColor(raw){
@@ -87,15 +89,21 @@
       const input=ui(`[data-editor-${name}]`);
       if(input)input.value=hexColor(theme.getPropertyValue(property));
     }
-    const opacity=ui('[data-editor-opacity]');if(opacity)opacity.value=state.opacity;
-    const alpha=ui('[data-opacity-output]');if(alpha)alpha.textContent=state.opacity+'%';
-    const blur=ui('[data-editor-blur]');if(blur)blur.value=state.blur;
-    const blurLabel=ui('[data-blur-output]');if(blurLabel)blurLabel.textContent=state.blur+'px';
+    A.styleLab.syncGlass(state);
     const density=ui('[data-editor-density]');if(density)density.value=state.density;
     document.querySelectorAll('[data-material-options]').forEach(material=>material.hidden=state.style!=='glass');
-    updatePrompt();store();A.layoutLab.sync();window.UI2YAEnhance?.sync();
+    updatePrompt();store();A.layoutLab.sync();window.UI2YAEnhance?.sync();studio?.sync();
   }
-  function chooseStyle(key){if(!styleList.some(s=>s.key===key))return;state.style=key;state.prompt.style=key;applyTheme();notify(selectedStyle().ko+' 디자인 적용');}
+  let themeFade;
+  function chooseStyle(key){
+    if(key===state.style||!activeStyleKeys.has(key))return;
+    state.style=key;state.prompt.style=key;applyTheme();
+    themeFade?.cancel();
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      themeFade=main.animate([{opacity:.88},{opacity:1}],{duration:155,easing:'ease-out'});
+    }
+    notify(selectedStyle().ko+' 디자인 적용');
+  }
   const title=(heading,desc,aside='')=>`<div class="section-head"><div><h1>${h(heading)}</h1><p>${h(desc)}</p></div>${aside}</div>`;
   function themeEditor(){return `<section class="u-editor" aria-label="디자인 직접 조절">
     <div class="design-colors">
@@ -106,22 +114,21 @@
     <div class="u-edit-group">추천 색상<div class="u-swatch-list">${['#3478F6','#258565','#A668C6','#D87542','#F1C847','#26394E'].map(c=>`<button type="button" style="background:${c}" data-accent-preset="${c}" aria-label="강조색 ${c}"></button>`).join('')}</div></div>
     <label class="u-edit-group">표시 모드<select data-editor-mode><option value="system">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label>
     <label class="u-edit-group">표시 밀도<select data-editor-density><option value="normal">기본</option><option value="compact">촘촘하게</option></select></label>
-    <div data-material-options class="material-settings" ${state.style==='glass'?'':'hidden'}>
-      <div><label for="editor-opacity">표면 불투명도</label><output for="editor-opacity" data-opacity-output>${state.opacity}%</output><input type="range" id="editor-opacity" data-editor-opacity min="48" max="98" step="2" value="${state.opacity}"></div>
-      <div><label for="editor-blur">배경 흐림</label><output for="editor-blur" data-blur-output>${state.blur}px</output><input type="range" id="editor-blur" data-editor-blur min="0" max="35" step="1" value="${state.blur}"></div>
-    </div>
+    <div data-material-options class="material-settings" ${state.style==='glass'?'':'hidden'}>${A.styleLab.glassSettings()}</div>
     <div class="design-export"><button class="u-action" type="button" data-copy-design>스타일 단독 복사</button><button class="u-action" type="button" data-add-design>스타일 조합 추가</button></div>
     <button class="u-action" type="button" data-reset-style>현재 스타일 초기화</button>
   </section>`;}
   function renderStory(key=state.style){
     const root=ui('#drawer-style-story');
-    const style=styleList.find(item=>item.key===key)||selectedStyle();
+    const style=A.styles.find(item=>item.key===key)||selectedStyle();
     const facts=[['배경과 역사',style.history],['시각적 특징',style.features],['대표 사용 사례',style.example],['장점',style.pros],['주의점',style.caution],['적합한 환경',style.use],['플랫폼과 HTML',style.platformGap]].filter(([,value])=>value);
-    if(style.key==='glass')facts.unshift(['재질과 스타일','개별 Glass Panel은 한 표면의 반투명 처리를 뜻해. Glassmorphism은 여러 요소에 이 표현을 일관되게 적용한 디자인 스타일이야.']);
-    const related=(style.related||[]).map(id=>A.byId.get(id)).filter(item=>item&&(item.kind!=='style'||activeStyleKeys.has(item.key)));
+    if(style.key==='glass')facts.unshift(['재질과 스타일','개별 Glass Panel은 한 표면의 반투명 처리를 뜻합니다. Glassmorphism은 여러 요소에 이 표현을 일관되게 적용한 디자인 스타일입니다.']);
+    const related=(style.related||[]).map(id=>A.byId.get(id)).filter(Boolean);
     root.innerHTML=`<div class="style-drawer-title" data-style-sample="${h(style.key)}"><p lang="en">${h(style.en)}</p><h3>${h(style.ko)}</h3></div><p>${h(style.definition)}</p>
       <dl class="style-facts">${facts.map(([label,value])=>`<div><dt>${h(label)}</dt><dd>${h(value)}</dd></div>`).join('')}</dl>
+      ${A.styleLab.story(style.key)}
       ${style.key==='glass'?'<a href="#item/VFX-1101">Glass Panel 비교하기</a>':''}
+      <div class="story-links" aria-label="스타일을 선택할 때 쓰는 모션"><a href="#motion/MOT-0003">Press / Scale Feedback</a><a href="#motion/MOT-0046">Color / Surface Transition</a><a href="#motion/MOT-0029">Crossfade</a></div>
       ${related.length?`<div class="story-links">${related.map(item=>`<a href="#item/${item.id}">${h(item.en)}</a>`).join('')}</div>`:''}
       <h3>출처</h3><div class="story-links">${(style.sources||[]).map(id=>A.sources[id]).filter(Boolean).map(source=>`<a href="${h(source.url)}" target="_blank" rel="noopener noreferrer">${h(source.name)}</a>`).join('')}</div>`;
   }
@@ -129,22 +136,24 @@
     return `<div class="u-motion-preview" data-motion-preview="${item.id}"${preset?` data-preview-preset="${preset.id}"`:''} aria-hidden="true" inert><div class="motion-stage"></div></div>`;
   }
   function markFavorite(item){return `<button class="u-icon-action" type="button" data-favorite="${item.id}" aria-label="${h(item.ko)} 즐겨찾기" aria-pressed="${favorites.has(item.id)}">${A.icons.icon('star')}</button>`;}
+  const studioLink=item=>`<a class="studio-link" href="${A.componentStudio.link(item.id)}">${A.icons.icon('scan-line')} 구조 보기 · 스튜디오</a>`;
   function card(item){
+    if(item.kind==='lesson')return `<article class="df-result"><div>${markFavorite(item)}<a href="${A.foundations.url(item,currentRoute==='search'&&item.key==='style'?A.foundations.lookFor(filters.query):'')}">${item.ko} · ${item.en} ↗</a></div><p>${item.definition}</p></article>`;
     const isReady=item.implementation==='실습 가능';
-    const showDemo=isReady&&['component','layout','pattern','effect'].includes(item.kind);
-    const inlineMotion=item.kind==='motion'&&isReady;
-    const stage=showDemo?`<div data-demo-id="${item.id}"><span class="u-help">조작 예제 준비</span></div>`:inlineMotion?miniMotion(item):`<div class="u-no-demo">${h(item.en||item.ko)}<br>설명과 개념</div>`;
+    const showDemo=isReady&&!item.studioOnly&&['component','layout','pattern','effect'].includes(item.kind);
+    const inlineMotion=item.kind==='motion'&&isReady&&!item.studioDemo;
+    const stage=showDemo?`<div data-demo-id="${item.id}"><span class="u-help">조작 예제 준비</span></div>`:item.scroll?`<a class="scroll-card-preview u-action" href="#motion/${item.id}"><span class="scroll-preview-mark" data-scroll-mark="${item.scrollKey}" aria-hidden="true"></span>스크롤 실습 열기</a>`:item.studioDemo?`<a class="u-action" href="#motion/${item.id}">모션 실습 열기</a>`:inlineMotion?miniMotion(item):item.studioOnly?'':`<div class="u-no-demo">${h(item.en||item.ko)}<br>설명과 개념</div>`;
     const isPromptable=inlineMotion||item.kind==='pattern'&&/motion|drag|reorder|swipe|undo|expand|transition/i.test(item.key)||['split-demo','master-detail','glass-panel'].includes(item.key);
-    return `<article class="u-demo-card ${item.group==='입력'?'u-compact-form-card':''}" id="entry-${item.id}" data-item-id="${item.id}">
+    return `<article class="u-demo-card ${item.group==='입력'?'u-compact-form-card':''}" id="entry-${item.id}" data-item-id="${item.id}" data-entry-kind="${item.kind}">
       <div class="u-demo-card-head"><div class="u-card-heading"><h3>${h(item.ko)}</h3><small lang="en">${h(item.en)}</small></div>
       <div class="u-card-actions">${markFavorite(item)}<button type="button" class="u-learn" data-help="card" data-target-id="${h(item.id)}" aria-label="${h(item.ko)} 구성 설명">?</button></div></div>
       <div class="u-demo-stage">${stage}</div>
-      <div class="u-card-overview"><p>${h(item.definition)}</p>
+      <div class="u-card-overview"><p>${h(item.definition)}</p>${A.foundations.related(item.id)}
       ${item.key==='segmented'?'<p class="u-related">관련 모션 <a href="#motion/MOT-0015">Sliding Indicator · 움직이는 선택 표시</a></p>':''}
       ${item.key==='sticky'?'<p class="u-related">연관 용어 <span>Fixed Header · 화면 기준으로 고정되는 헤더</span></p>':''}
       ${item.key==='card'?'<p><a href="#item/VFX-1101">패널의 글래스 재질 비교</a></p>':''}
-      <details class="u-card-notes"><summary>사용처와 주의사항</summary><p><b>사용처</b> ${h(item.use||'동작과 적용 맥락을 확인해 봐.')}</p><p><b>주의</b> ${h(item.caution||'접근성과 입력 방법을 함께 고려해.')}</p>${relatedLinks(item)}</details>
-      ${item.kind==='component'?A.componentMotion.controls(item):''}</div>
+      <details class="u-card-notes"><summary>사용처와 주의사항</summary><p><b>사용처</b> ${h(item.use||'동작과 적용 맥락을 확인해 보세요.')}</p><p><b>주의</b> ${h(item.caution||'접근성과 입력 방법을 함께 고려합니다.')}</p>${relatedLinks(item)}</details>
+      ${item.kind==='component'?studioLink(item)+A.componentMotion.controls(item):''}</div>
       ${isPromptable?`<div class="u-demo-card-foot"><small>${h(item.group)} · ${h(item.difficulty)}</small><div>${inlineMotion?`<a class="u-add-prompt" href="#motion/${item.id}">조절</a> <button type="button" class="u-add-prompt" data-copy-item="${item.id}">단독 복사</button> `:''}<button type="button" class="u-add-prompt" data-add="${item.id}">＋ 조합</button></div></div>`:''}
     </article>`;
   }
@@ -158,6 +167,7 @@
     disposers=[];
     observer?.disconnect();observer=null;
     liveStage?.(); liveStage=null;
+    studio?.dispose();studio=null;
   }
   function mountCard(host){
     const item=A.byId.get(host.dataset.demoId);
@@ -166,7 +176,10 @@
     let cleanup;
     try{
       if(item.kind==='component'){
-        const disposeControl=A.controls.mount(host,item);
+        const surface=document.createElement('div');
+        surface.className='component-live-surface';
+        host.replaceChildren(surface);
+        const disposeControl=A.controls.mount(surface,item);
         const disposeMotion=A.componentMotion.mount(host,item);
         cleanup=()=>{disposeMotion?.();disposeControl?.();};
       }
@@ -182,7 +195,7 @@
       }
     }catch(error){
       console.error('Demo failed',item.id,error);
-      host.innerHTML='<p class="u-help">이 예제를 표시할 수 없어.</p>';
+      host.innerHTML='<p class="u-help">이 예제를 표시할 수 없습니다.</p>';
     }
   }
   function activateDemos(){
@@ -211,17 +224,17 @@
   function inputStudio(items){
     const entries=items.filter(i=>i.group==='입력');if(!entries.length)return '';
     const families=inputFamilies.map(f=>({ ...f, matches:f.items.map(key=>entries.find(i=>i.key===key)).filter(Boolean)})).filter(f=>f.matches.length);
-    return `<section class="u-section u-input-section" data-group="입력"><div class="u-section-title"><div><h2>입력 컨트롤의 종류</h2><p>동일한 영역에서 타입을 바꾸며 차이를 비교해 봐.</p></div><span class="u-section-count">${entries.length}종</span></div><div class="u-input-studios">${families.map(f=>{
+    return `<section class="u-section u-input-section" data-group="입력"><div class="u-section-title"><div><h2>입력 컨트롤의 종류</h2><p>동일한 영역에서 타입을 바꾸며 차이를 비교해 보세요.</p></div><span class="u-section-count">${entries.length}종</span></div><div class="u-input-studios">${families.map(f=>{
       const preferred=f.matches.find(i=>i.key===inputChoice[f.id])||f.matches[0];inputChoice[f.id]=preferred.key;
       return `<article class="u-input-studio" data-input-family="${f.id}"><header class="u-input-head"><div><h3>${f.name}</h3><span>${f.matches.length}가지 변형</span></div></header><div class="u-input-tabs" role="group" aria-label="${f.name} 종류 선택">${f.matches.map(i=>`<button type="button" data-input-variant="${i.key}" data-input-family="${f.id}" aria-pressed="${i.key===preferred.key}">${h(i.ko)}</button>`).join('')}</div><div class="u-input-detail" data-input-detail>${inputDescription(preferred)}</div><div class="u-input-demo" data-demo-id="${preferred.id}"></div></article>`;
     }).join('')}</div></section>`;
   }
   function inputDescription(item){
     const colorLink=item.key==='color'&&!filters.item?'<a class="color-large-link" href="#item/CMP-0022">색상 선택 방식 넓게 비교하기</a>':'';
-    return `<strong>${h(item.ko)} <small>${h(item.en)}</small></strong><p>${h(item.definition)}</p><p><b>사용처</b> ${h(item.use)}</p><p class="u-quick-caution"><b>주의</b> ${h(item.caution)}</p>${colorLink}${A.componentMotion.controls(item)}`;
+    return `<strong>${h(item.ko)} <small>${h(item.en)}</small></strong><p>${h(item.definition)}</p><p><b>사용처</b> ${h(item.use)}</p><p class="u-quick-caution"><b>주의</b> ${h(item.caution)}</p>${colorLink}${A.foundations.related(item.id)}${studioLink(item)}${A.componentMotion.controls(item)}`;
   }
   function gallery(items){
-    if(!items.length)return '<div class="u-empty">찾은 항목이 없어. 다른 표현으로 검색해 봐.</div>';
+    if(!items.length)return '<div class="u-empty">일치하는 항목이 없습니다. 다른 표현으로 검색해 보세요.</div>';
     const groups=new Map();for(const i of items){const key=i.group||i.kind;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(i);}
     return [...groups.entries()].map(([group,entries])=>group==='입력'&&entries.some(x=>x.kind==='component')?inputStudio(entries):`<section class="u-section" data-group="${h(group)}"><div class="u-section-title"><h2>${h(group)}</h2><span class="u-section-count">${entries.length}개</span></div><div class="u-gallery">${entries.map(card).join('')}</div></section>`).join('');
   }
@@ -240,7 +253,7 @@
   function materialIntro(){
     return `<section class="catalog-intro" aria-labelledby="catalog-title">
       <div class="catalog-intro-copy"><p class="catalog-label" lang="en">Material study</p><h1 id="catalog-title">글래스와 재질</h1>
-      <p>같은 배경에 불투명 표면과 글래스를 겹쳐 봐. 흐림은 배경의 경계를, 불투명도는 배경색이 비치는 정도를 바꿔.</p>
+      <p>같은 배경에 불투명 표면과 글래스를 겹쳐 보세요. 흐림은 배경의 경계를, 불투명도는 배경색이 비치는 정도를 바꿉니다.</p>
       <a class="intro-link" href="#item/VFX-1101">패널과 화면 재질 비교</a></div>
       <div class="catalog-intro-demo"><div class="catalog-intro-caption"><strong>글래스 패널</strong><span lang="en">Glass Surface</span></div>${glassSample()}</div>
     </section>`;
@@ -261,7 +274,7 @@
     const refs=(item.sources||[]).map(id=>A.sources[id]).filter(Boolean);
     main.innerHTML=title(item.ko,item.en,returnLink)+`<div id="catalog-results" class="item-focus">
       ${isColor?`<article id="entry-${item.id}" class="wide-color-example"><div data-demo-id="${item.id}"></div>
-        <footer>${A.layoutLab.showButton('color','앱의 색상 견본 보기')}${markFavorite(item)}</footer></article>`:card(item)}
+        <footer>${A.layoutLab.showButton('color','앱의 색상 견본 보기')}${markFavorite(item)}${A.foundations.related("CMP-0022")}${studioLink(item)}</footer></article>`:card(item)}
       ${refs.length?`<section class="item-sources" aria-label="출처"><h2>출처</h2><div>${refs.map(source=>`<a href="${h(source.url)}" target="_blank" rel="noopener noreferrer">${h(source.name)}</a>`).join('')}</div></section>`:''}
     </div>`;
     activateDemos();
@@ -277,9 +290,10 @@
       <label class="u-small-filter">난이도 <select data-difficulty><option value="all">전체</option><option value="입문">입문</option><option value="중급">중급</option><option value="고급">고급</option></select></label>
       <label class="u-checkline"><input type="checkbox" data-ready> 체험 가능</label><button type="button" class="u-action" data-clear-filter>지우기</button></div></section>
       <div class="catalog-status"><p class="result-count" id="catalog-count"></p>${previewButton(true)}</div><div id="catalog-results"></div>`;
-    const heading=component?title('컴포넌트','화면의 컨트롤을 직접 조작하고, 선택한 모션이 어떻게 적용되는지 비교해 봐.')
+    const heading=component?title('컴포넌트','화면의 컨트롤을 직접 조작하고, 스튜디오에서 구조와 디자인 속성을 살펴보세요.',`<a class="u-action primary" href="${A.componentStudio.link('CMP-0001')}">컴포넌트 스튜디오</a>`)
       : currentRoute!=='search'&&filters.kind==='effect'&&!filters.item?materialIntro()
-      : title(head,itemPage?itemPage.en:'이름과 동작을 함께 확인해 봐.');
+      : currentRoute!=='search'&&filters.kind==='pattern'?title('UX 패턴','같은 과업에서 사용자의 선택과 행동을 비교해 보세요.','<div class="studio-head-actions"><a class="u-action" href="#foundations/choice">선택지 설계</a><a class="u-action" href="#desktop">데스크톱 인터랙션</a><a class="u-action" href="#motion/MOT-0052">스크롤 스토리텔링 실습</a></div>')
+      : title(head,itemPage?itemPage.en:'이름과 동작을 함께 확인해 보세요.');
     main.innerHTML=heading+(component?categoryTabs()+Object.keys(groupLabels).map(key=>
       `<div role="tabpanel" id="component-panel-${key}" aria-labelledby="component-tab-${key}" ${key===(filters.group||'all')?'':'hidden'}>${key===(filters.group||'all')?tools:''}</div>`).join(''):tools);
     ui('[data-difficulty]').value=filters.difficulty;
@@ -315,12 +329,21 @@
     pause.hidden=!results.some(item=>item.kind==='motion'&&item.frame);
     const featured=componentOverview()&&!filters.query&&filters.difficulty==='all'&&!filters.ready
       ?featuredIds.map(id=>A.byId.get(id)) : [];
-    holder.innerHTML=(featured.length?`<section class="u-section u-featured"><div class="u-section-title"><h2>대표 컴포넌트</h2></div><div class="u-gallery">${featured.map(card).join('')}</div></section>`:'')+gallery(results.filter(item=>!featured.includes(item)))+(currentRoute==='search'?A.icons.hint(filters.query):'');
+    const anatomyMatches=['all','component'].includes(filters.kind)?A.anatomy.find(filters.query):[];
+    const termLinks=anatomyMatches.map(({id,part})=>{
+      const item=A.byId.get(id),term=A.anatomy.anatomy(item).find(entry=>entry.key===part);
+      return `<a class="u-action" href="${A.componentStudio.link(id,part)}">${h(term.ko)} <small>${h(item.ko)} · ${h(term.en)}</small></a>`;
+    });
+    const relatedResources=currentRoute==='search'?A.studioLibrary.desktopMatches(filters.query)+A.studioLibrary.skillMatches(filters.query):'';
+    if(!results.length&&(termLinks.length||relatedResources))ui('#catalog-count').textContent='관련 구조와 실습 자료를 찾았습니다.';
+    holder.innerHTML=(termLinks.length?`<section class="studio-search-results"><h2>관련 구조와 속성</h2><div>${termLinks.join('')}</div></section>`:'')+relatedResources+(featured.length?`<section class="u-section u-featured"><div class="u-section-title"><h2>대표 컴포넌트</h2></div><div class="u-gallery">${featured.map(card).join('')}</div></section>`:'')+(results.length||!termLinks.length&&!relatedResources?gallery(results.filter(item=>!featured.includes(item))):'')+(currentRoute==='search'?A.icons.hint(filters.query):'');
     activateDemos();
   }
   function motion(id){
     const item=A.byId.get(id);
-    const chosen=item?.frame?item:A.byId.get(state.labMotion)||A.motions[0];
+    const savedItem=A.byId.get(state.labMotion);
+    const playable=record=>record&&(record.frame||record.scroll||record.studioDemo);
+    const chosen=playable(item)?item:playable(savedItem)?savedItem:A.motions[0];
     state.labMotion=chosen.id;
     liveStage=A.motionWorkspace.mount(main,chosen,selected=>{
       state.labMotion=selected.id;
@@ -329,9 +352,10 @@
     });
     store();
   }
-  function references(){const sources=Object.values(A.sources).filter(s=>s.url);const groups=new Map();for(const s of sources){const k=s.tag||'공식 문서';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(s);}main.innerHTML=title('프로젝트 정보·출처','UI2YA에서 참고한 디자인 시스템과 웹 표준을 확인할 수 있어.', '<a class="u-action" href="#icons">아이콘 라이선스</a>')+`<div class="reference-list">${[...groups.entries()].map(([tag,items])=>`<h2>${h(tag)}</h2><div class="reference-grid">${items.map(s=>`<article><h3><a target="_blank" rel="noopener noreferrer" href="${h(s.url)}">${h(s.name)} ↗</a></h3><p>${h(s.scope)}</p><p class="quiet">${h(s.license||'원본별 이용 조건 확인')}</p></article>`).join('')}</div>`).join('')}</div>`;}
-  function favoritePage(){const list=all.filter(x=>favorites.has(x.id));main.innerHTML=title('즐겨찾기','나중에 비교하거나 개발 프로젝트에 적용할 만한 항목을 모았어.')+`<div class="catalog-status"><p class="result-count">${list.length}개</p>${previewButton(!list.some(item=>item.kind==='motion'&&item.frame))}</div>${gallery(list)}`;activateDemos();}
+  function references(){const sources=Object.values(A.sources).filter(s=>s.url);const groups=new Map();for(const s of sources){const k=s.tag||'공식 문서';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(s);}main.innerHTML=title('프로젝트 정보·출처','UI2YA에서 참고한 디자인 시스템과 웹 표준을 확인할 수 있습니다.', '<a class="u-action" href="#icons">아이콘 라이선스</a>')+`<div class="reference-list">${[...groups.entries()].map(([tag,items])=>`<h2>${h(tag)}</h2><div class="reference-grid">${items.map(s=>`<article><h3><a target="_blank" rel="noopener noreferrer" href="${h(s.url)}">${h(s.name)} ↗</a></h3><p>${h(s.scope)}</p><p class="quiet">${h(s.license||'원본별 이용 조건 확인')}</p></article>`).join('')}</div>`).join('')}</div>`;}
+  function favoritePage(){const list=all.filter(x=>favorites.has(x.id));main.innerHTML=title('즐겨찾기','다시 보고 싶은 항목의 별표를 눌러 이곳에 모아 보세요.')+`<div class="catalog-status"><p class="result-count">${list.length}개</p>${previewButton(!list.some(item=>item.kind==='motion'&&item.frame))}</div>${gallery(list)}`;activateDemos();}
   function render(){
+    if(location.hash==='#main'&&main.children.length){main.focus();return}
     teardown();
     const [route,encoded,sub]=(location.hash.slice(1)||'layout').split('/');
     let arg=encoded;
@@ -340,15 +364,14 @@
     const item=filters.item?A.byId.get(arg):null;
     const page=route==='item'?'catalog':route==='catalog'&&arg==='layout'?'layout':names[route]?route:'layout';
     currentRoute=page;
-    if(item?.kind==='motion'&&item.frame){location.hash='motion/'+arg;return;}
+    if(item?.kind==='lesson'){location.hash=A.foundations.url(item);return;}
+    if(item?.kind==='motion'&&(item.frame||item.scroll||item.studioDemo)){location.hash='motion/'+arg;return;}
     if(item?.kind==='style'){
       location.hash='layout';
-      if(activeStyleKeys.has(item.key)){
-        window.addEventListener('hashchange',()=>window.UI2YAEnhance?.openStyle(item.key),{once:true});
-      }
+      window.addEventListener('hashchange',()=>window.UI2YAEnhance?.openStyle(item.key),{once:true});
       return;
     }
-    const navSection=page==='catalog'&&['pattern','effect'].includes(arg)?arg:page;
+    const navSection=page==='foundations'&&['micro','tabs'].includes(arg)?'motion':page==='foundations'&&arg==='menus'?'catalog':page==='desktop'?'pattern':page==='studio'?'catalog':page==='catalog'&&['pattern','effect'].includes(arg)?arg:page;
     document.querySelectorAll('[data-section]').forEach(el=>{
       if(el.dataset.section===navSection)el.setAttribute('aria-current','page');
       else el.removeAttribute('aria-current');
@@ -364,17 +387,39 @@
       filters.kind='all';filters.group='';filters.query=arg||'';filters.difficulty='all';filters.ready=false;
     }
     ui('#location-label').textContent=names[navSection];
-    if(page==='layout'){
+    document.title=(item?.ko||A.foundations.items.find(i=>page==='foundations'&&i.key===arg)?.ko||names[page])+' · UI2YA';
+    if(page==='foundations'){
+      disposers.push(A.foundations.render(main,arg,sub,{
+        state,favorite:markFavorite,store,notify,
+        save(item,spec,source){
+          const p=state.prompt;
+          if(source||p.components.includes(item.id)){
+            p.examples[item.id]=spec;
+            if(source)addToPrompt(item.id,source);else updatePrompt();
+          }
+          if(!store())notify('이 브라우저에는 설정을 저장할 수 없습니다.');
+        }
+      }));
+    }else if(page==='layout'){
       A.layoutLab.render(main,gallery(A.layouts.filter(entry=>!entry.lessonKey||entry.id==='LAY-0005')));
       activateDemos();
-    }else if(['layout','catalog','pattern','effect','search'].includes(page))catalog();
+    }else if(page==='studio'){
+      const item=A.byId.get(arg)?.kind==='component'?A.byId.get(arg):A.byId.get('CMP-0001');
+      studio=A.componentStudio.render(main,item,sub,state.studio?.[item.id]||{},(record,spec)=>{
+        (state.studio||={})[item.id]=record;
+        if(state.prompt.examples[item.id]?.studioSpec){state.prompt.examples[item.id].studioSpec=spec;updatePrompt();}
+        store();
+      });
+    }else if(page==='desktop')disposers.push(A.studioLibrary.desktop(main,sub||arg));
+    else if(['layout','catalog','pattern','effect','search'].includes(page))catalog();
     else if(page==='motion')motion(arg);
     else if(page==='references')references();
     else if(page==='favorites')favoritePage();
     else if(page==='icons')disposers.push(A.icons.render(main,arg));
+    else if(page==='skills'){A.styleLab.skills(main);A.studioLibrary.skills(main,arg);}
     applyTheme();
     window.scrollTo({top:0,behavior:'instant'});
-    if(page==='motion'&&A.byId.get(arg)?.frame&&matchMedia('(max-width: 1050px)').matches){
+    if(page==='motion'&&arg&&(A.byId.get(arg)?.frame||A.byId.get(arg)?.scroll)&&matchMedia('(max-width: 1050px)').matches){
       ui('#motion-detail').scrollIntoView({block:'start',behavior:'instant'});
     }
     if(item?.group==='입력'){
@@ -383,7 +428,7 @@
     }
   }
   function designContext(){
-    const surface=state.style==='glass'?{surfaceOpacity:state.opacity,backdropBlurPx:state.blur}:{};
+    const surface=state.style==='glass'?{surfaceOpacity:state.opacity,backdropBlurPx:state.blur,backdrop:state.glassBackdrop,borderHighlight:state.highlight,surfaceTint:state.tint,backgroundBrightness:state.brightness}:{};
     return {style:selectedStyle().en,mode:darkMode()?'dark':'light',accent:currentAccent(),
       toolbar:document.body.dataset.barShape,
       ...(state.backgrounds[state.style]?{background:state.backgrounds[state.style]}:{}),
@@ -397,8 +442,8 @@
     const parts=entries.map(item=>(item.kind==='style'?'style-reference':item.kind)+'='+item.en);
     const legacyPreset=presetById.get(prompt.preset);
     if(legacyPreset)parts.push('preset='+legacyPreset.name);
-    const params=Object.fromEntries(entries.filter(item=>item.frame).map(item=>[item.en,A.motionSettings[item.id]||A.motion.defaults(item)]));
-    const examples=Object.entries(prompt.examples||{}).filter(([key])=>prompt.components.includes(key))
+    const params=Object.fromEntries(entries.filter(item=>item.frame||item.scroll).map(item=>[item.en,item.scroll?A.scrollLab.params(item,A.scrollSettings[item.id]):A.motionSettings[item.id]||A.motion.defaults(item)]));
+    const examples=Object.entries(prompt.examples||{}).filter(([key])=>prompt.components.includes(key)&&A.byId.has(key))
       .map(([key,value])=>({target:A.byId.get(key).en,...value}));
     if(!ui('#prompt-detailed').checked){
       return 'UI2YA | '+[...parts,...Object.entries(design).map(([key,value])=>key+'='+value),
@@ -411,7 +456,7 @@
     const p=state.prompt,chips=[...p.components,...p.motions].filter(id=>A.byId.has(id)).map(id=>({id,name:A.byId.get(id).ko}));
     if(p.preset&&presetById.has(p.preset))chips.push({id:p.preset,name:presetById.get(p.preset).ko});
     ui('#dock-count').textContent=chips.length?`${chips.length}개 담김`:'비어 있음';
-    ui('#dock-tokens').innerHTML=chips.length?chips.map(c=>`<span class="u-chip">${h(c.name)}<button type="button" data-remove="${h(c.id)}" aria-label="${h(c.name)} 제거">×</button></span>`).join(''):'<span class="u-help">모션의 ‘＋ 조합’을 누르면 여기에 담겨. 한 가지만 필요하면 ‘단독 복사’를 사용해.</span>';
+    ui('#dock-tokens').innerHTML=chips.length?chips.map(c=>`<span class="u-chip">${h(c.name)}<button type="button" data-remove="${h(c.id)}" aria-label="${h(c.name)} 제거">×</button></span>`).join(''):'<span class="u-help">원하는 실습을 조합에 담아 보세요. 한 가지만 필요하면 단독 복사를 사용하세요.</span>';
     ui('#prompt-output').value=promptText();ui('#prompt-copy').disabled=!chips.length;ui('#prompt-clear').disabled=!chips.length;
     ui('#prompt-output').hidden=!chips.length;
   }
@@ -430,7 +475,7 @@
       const size=source.closest('article').querySelector('input[type=range]')?.value;
       if(size)state.prompt.examples[id]={leftPane:size+'%'};
     }
-    flyToDock(source,item.ko);updatePrompt();store();notify(item.ko+' · 조합에 추가했어.');
+    flyToDock(source,item.ko);updatePrompt();store();notify(item.ko+' · 조합에 추가했습니다.');
   }
   function combineComponent(id,source){
     const item=A.byId.get(id);
@@ -451,6 +496,11 @@
   }
   function copySingleItem(id,preset){
     const item=A.byId.get(id);if(!item)return;
+    if(item.scroll){
+      const {trigger,preset,...values}=A.scrollLab.params(item,A.scrollSettings[id]);
+      A.copy(`UI2YA | motion=${item.en} | trigger=${trigger} | style=${selectedStyle().en} | params=${JSON.stringify(values)}${preset?' | preset='+preset:''}`,ui('#prompt-output'));
+      return;
+    }
     const s=selectedStyle(),opts=preset?A.motion.presetOptions(item,preset):A.motionSettings[id]||A.motion.defaults(item);
     const txt=`UI2YA | motion=${item.en} | target=chosenUI | style=${s.en} | trigger=${preset?.trigger||'stateChange'} | params=${JSON.stringify(opts)}${preset?' | preset='+preset.name:''} | prefers-reduced-motion=respect`;
     A.copy(txt,ui('#prompt-output'));
@@ -461,7 +511,7 @@
     if(b.dataset.selectStyle){chooseStyle(b.dataset.selectStyle);return;}
     if(b.dataset.mode){state.mode=b.dataset.mode;applyTheme();return;}
     if(b.dataset.accentPreset){setAccent(b.dataset.accentPreset);return;}
-    if(b.dataset.resetStyle!==undefined){delete state.colors[state.style];delete state.backgrounds[state.style];delete state.surfaces[state.style];state.opacity=76;state.blur=15;applyTheme();notify('현재 디자인의 색상·재질 설정 복원');return;}
+    if(b.dataset.resetStyle!==undefined){delete state.colors[state.style];delete state.backgrounds[state.style];delete state.surfaces[state.style];if(state.style==='glass')Object.assign(state,A.styleLab.glassDefaults,{opacity:initial.opacity,blur:initial.blur});applyTheme();notify('현재 디자인의 색상·재질 설정 복원');return;}
     if(b.dataset.kind){location.hash='catalog/'+b.dataset.kind;return;}
     if(b.dataset.inputVariant){selectInputVariant(b);return;}
     if(b.dataset.copyItem){copySingleItem(b.dataset.copyItem,presetById.get(b.dataset.copyPreset));return;}
@@ -506,8 +556,6 @@
     if(el.matches('[data-editor-accent]'))setAccent(el.value);
     if(el.matches('[data-editor-bg]')){state.backgrounds[state.style]=hexColor(el.value);applyTheme();}
     if(el.matches('[data-editor-surface]')){state.surfaces[state.style]=hexColor(el.value);applyTheme();}
-    if(el.matches('[data-editor-opacity]')){state.opacity=+el.value;applyTheme();}
-    if(el.matches('[data-editor-blur]')){state.blur=+el.value;applyTheme();}
     if(el.matches('[data-editor-density]')){state.density=el.value;applyTheme();}
     if(el.matches('[data-editor-mode]')){state.mode=el.value;applyTheme();}
   });
@@ -541,9 +589,13 @@
   ui('#prompt-clear').addEventListener('click',()=>{state.prompt={components:[],motions:[],examples:{},preset:null};updatePrompt();store();});
   ui('#prompt-detailed').addEventListener('change',updatePrompt);
   ui('#prompt-copy').addEventListener('click',()=>A.copy(promptText(),ui('#prompt-output')));
-  document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&['k','f'].includes(e.key.toLowerCase())){e.preventDefault();window.UI2YAEnhance?.expandSearch();find.focus();find.select();}});
+  document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();window.UI2YAEnhance?.expandSearch();find.focus();find.select();}});
+  ui('.skip').addEventListener('click',event=>{event.preventDefault();main.focus();main.scrollIntoView({block:'start'})});
   window.addEventListener('hashchange',render);
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(state.mode==='system')applyTheme();});
-  window.AtlasUI={state,isFavorite:id=>favorites.has(id),chooseStyle,applyTheme,themeEditor,renderStory,selectedStyle,get darkMode(){return darkMode()},get currentAccent(){return currentAccent()},notify};
+  function addStudioSpec(id,spec,button){
+    state.prompt.examples[id]={...state.prompt.examples[id],studioSpec:spec};addToPrompt(id,button);
+  }
+  window.AtlasUI={state,isFavorite:id=>favorites.has(id),chooseStyle,applyTheme,themeEditor,renderStory,selectedStyle,get darkMode(){return darkMode()},get currentAccent(){return currentAccent()},notify,addStudioSpec,store};
   applyTheme();updatePrompt();render();
 })();

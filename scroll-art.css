@@ -1,0 +1,257 @@
+.scroll-landscape {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #131b40;
+  pointer-events: none;
+}
+
+.scroll-landscape [data-scroll-layer] { position: absolute; inset: -18% -22%; }
+
+.scroll-landscape-sky {
+  background:
+    radial-gradient(ellipse at 67% 49%, #ffe3ab 0 1.5%, #fbc089 2% 4%, #df8b9380 12%, transparent 31%),
+    radial-gradient(at 29% 36%, #7e82df66, transparent 45%),
+    linear-gradient(168deg, #0e1838 18%, #343369 42%, #8b5681 57%, #e18d8d 73%);
+}
+
+.scroll-landscape-sky::before {
+  content: '';
+  position: absolute;
+  inset: 5% 0 31%;
+  opacity: .6;
+  background:
+    radial-gradient(1px 1px at 18% 34%, #eef0ff 99%, transparent),
+    radial-gradient(1px 1px at 28% 18%, #eacdf1 99%, transparent),
+    radial-gradient(1px 1px at 36% 36%, #eacdf1 99%, transparent),
+    radial-gradient(1.4px 1.4px at 45% 41%, #e2e8ff 99%, transparent),
+    radial-gradient(1px 1px at 54% 23%, #eef0ff 99%, transparent),
+    radial-gradient(1px 1px at 62% 16%, #eacdf1 99%, transparent),
+    radial-gradient(1.4px 1.4px at 73% 31%, #fff3da 99%, transparent),
+    radial-gradient(1px 1px at 77% 46%, #eacdf1 99%, transparent),
+    radial-gradient(1px 1px at 83% 25%, #eacdf1 99%, transparent);
+}
+
+.scroll-landscape-ridge::before,
+.scroll-landscape-ridge::after,
+.scroll-landscape-foreground::before,
+.scroll-landscape-foreground::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.scroll-landscape-ridge::before {
+  background: linear-gradient(162deg, #9494c4 31%, #626eaa 62%, #444d83 80%);
+  clip-path: polygon(0 53%, 10% 56%, 17% 50%, 24% 54%, 29% 52%, 35% 56%, 39% 51%, 49% 57%, 55% 53%, 60% 56%, 66% 51%, 73% 54%, 77% 50%, 85% 55%, 90% 52%, 100% 59%, 100% 100%, 0 100%);
+}
+
+.scroll-landscape-ridge::after {
+  background:
+    linear-gradient(159deg, transparent 56%, #a8a7dc33 57%, transparent 59%),
+    linear-gradient(171deg, #6875ab 43%, #455381 64%, #303c69 88%);
+  clip-path: polygon(0 58%, 11% 60%, 17% 55%, 21% 56%, 29% 60%, 34% 57%, 39% 62%, 45% 64%, 52% 61%, 58% 63%, 69% 59%, 76% 54%, 80% 58%, 87% 56%, 92% 60%, 100% 57%, 100% 100%, 0 100%);
+}
+
+.scroll-landscape-foreground::before {
+  background:
+    radial-gradient(ellipse at 54% 60%, #6c7bbc70, transparent 56%),
+    linear-gradient(171deg, #3f4b84 41%, #283769 60%, #172447 90%);
+  clip-path: polygon(0 63%, 5% 62%, 10% 60%, 14% 61%, 19% 58%, 25% 63%, 30% 66%, 36% 66%, 41% 71%, 45% 72%, 50% 75%, 55% 73%, 61% 71%, 66% 72%, 76% 68%, 85% 63%, 94% 62%, 100% 64%, 100% 100%, 0 100%);
+}
+
+.scroll-landscape-foreground::after {
+  background:
+    repeating-linear-gradient(160deg, #becbff0c 0 1px, transparent 1px 9px),
+    linear-gradient(172deg, #435385 38%, #233557 69%, #111b35 98%);
+  clip-path: polygon(0 69%, 8% 68%, 16% 65%, 25% 69%, 30% 73%, 34% 73%, 39% 77%, 45% 79%, 50% 80%, 56% 78%, 60% 80%, 66% 77%, 71% 75%, 77% 72%, 86% 70%, 90% 65%, 96% 67%, 100% 64%, 100% 100%, 0 100%);
+}
+
+.scroll-object {
+  position: relative;
+  width: var(--scroll-object-size, clamp(94px, 22vw, 164px));
+  aspect-ratio: 1;
+  border-radius: 29%;
+  border: 1px solid #adbcff96;
+  background:
+    radial-gradient(ellipse at 11% 11%, #9da9ea9e 0, transparent 48%),
+    radial-gradient(ellipse at 91% 89%, #a47fd76f 0, transparent 42%),
+    linear-gradient(148deg, #5966a2, #293655 56%, #172441 79%, #52648c);
+  box-shadow:
+    0 20px 34px #0c122ea6,
+    0 2px 8px #0c122e99,
+    inset 1px 1px 1px #e1e8ff8c,
+    inset -2px -3px 8px #060b276b;
+}
+
+.scroll-object::before {
+  content: '';
+  position: absolute;
+  inset: 9%;
+  border-radius: 27%;
+  background:
+    radial-gradient(circle, #11192c 0 1.1px, transparent 1.4px) 0 0 / 4px 4px,
+    linear-gradient(151deg, #6876ac, #344566 41%, #213453 74%, #42577e);
+  border: 1px solid #a0b2ec48;
+  box-shadow: 0 1px 1px #b0c3ff5c, inset 0 2px 8px #131f396e;
+}
+
+.scroll-object::after {
+  content: '';
+  position: absolute;
+  width: 16%;
+  height: 3%;
+  inset: auto 0 15%;
+  margin-inline: auto;
+  border-radius: 100vw;
+  background: #d4eeff;
+  box-shadow: 0 0 5px #a4d9ff, 0 0 16px 2px #85caffb3;
+}
+
+.scroll-object-core {
+  position: absolute;
+  inset: 24% 24% 25%;
+  border-radius: 50%;
+  border: 1px solid #aab9f16b;
+  background:
+    radial-gradient(circle at 47% 44%, #95abf766, transparent 33%),
+    repeating-radial-gradient(circle at center, #91a2e31f 0 1px, transparent 1px 4px),
+    conic-gradient(from 315deg, #6982c2, #344872 26%, #223557 54%, #4e5e95 79%, #6982c2);
+  box-shadow: 0 2px 8px #0a173fb3, inset 0 1px 1px #aabaff6b;
+}
+
+.scroll-cube {
+  --scroll-cube-edge: var(--scroll-cube-size, clamp(68px, 17vw, 102px));
+  --scroll-cube-depth: calc(var(--scroll-cube-edge) / 2);
+  position: relative;
+  width: var(--scroll-cube-edge);
+  aspect-ratio: 1;
+  transform-style: preserve-3d;
+}
+
+.scroll-cube :is(.scroll-cube-front, .scroll-cube-back, .scroll-cube-left, .scroll-cube-right, .scroll-cube-top, .scroll-cube-bottom) {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #c1ccff96;
+  background:
+    radial-gradient(circle at 30% 23%, #d0ddff47, transparent 55%),
+    linear-gradient(160deg, var(--cube-face-light), var(--cube-face-dark));
+  box-shadow: inset 0 0 16px #a1afff3b;
+  backface-visibility: hidden;
+}
+
+.scroll-cube :is(.scroll-cube-front, .scroll-cube-back, .scroll-cube-left, .scroll-cube-right, .scroll-cube-top, .scroll-cube-bottom)::before {
+  content: '';
+  position: absolute;
+  inset: 15%;
+  border: 1px solid #e0ddff73;
+  background:
+    radial-gradient(circle at center, #e8e9ff66 0 13%, transparent 14%),
+    repeating-linear-gradient(90deg, #e0ddff26 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(0deg, #e0ddff26 0 1px, transparent 1px 7px);
+}
+
+.scroll-cube-front { --cube-face-light: #777de4; --cube-face-dark: #364c9e; transform: translateZ(var(--scroll-cube-depth)); }
+.scroll-cube-back { --cube-face-light: #5a6bb5; --cube-face-dark: #234474; transform: rotateY(180deg) translateZ(var(--scroll-cube-depth)); }
+.scroll-cube-left { --cube-face-light: #6e64a8; --cube-face-dark: #483566; transform: rotateY(-90deg) translateZ(var(--scroll-cube-depth)); }
+.scroll-cube-right { --cube-face-light: #a781c8; --cube-face-dark: #5e4a99; transform: rotateY(90deg) translateZ(var(--scroll-cube-depth)); }
+.scroll-cube-top { --cube-face-light: #a7a7e9; --cube-face-dark: #6873b3; transform: rotateX(90deg) translateZ(var(--scroll-cube-depth)); }
+.scroll-cube-bottom { --cube-face-light: #5870aa; --cube-face-dark: #243f64; transform: rotateX(-90deg) translateZ(var(--scroll-cube-depth)); }
+
+.scroll-preview-mark {
+  --mark-ink: #becbff;
+  --mark-accent: #96a6ff;
+  --mark-line: #879be888;
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 auto;
+  width: 55px;
+  height: 44px;
+  border: 1px solid #7c8dd269;
+  border-radius: 7px;
+  background: radial-gradient(ellipse at 44% 4%, #384782, #1f2d55 63%, #192446);
+}
+
+.scroll-preview-mark::before,
+.scroll-preview-mark::after { content: ''; position: absolute; }
+
+.scroll-preview-mark:is([data-scroll-mark=parallax], [data-scroll-mark=layers]) {
+  background: radial-gradient(circle at 66% 34%, #fcdca4 0 3%, transparent 4%), linear-gradient(157deg, #242f58, #a476a5 67%, #655f99);
+}
+
+.scroll-preview-mark:is([data-scroll-mark=parallax], [data-scroll-mark=layers])::before {
+  inset: 23% 0 0;
+  clip-path: polygon(0 58%, 21% 29%, 36% 54%, 58% 17%, 75% 49%, 91% 34%, 100% 55%, 100% 100%, 0 100%);
+  background: #7789bd;
+}
+
+.scroll-preview-mark:is([data-scroll-mark=parallax], [data-scroll-mark=layers])::after {
+  inset: 33% 0 0;
+  clip-path: polygon(0 49%, 14% 31%, 32% 55%, 45% 66%, 67% 39%, 82% 58%, 100% 42%, 100% 100%, 0 100%);
+  background: #30426f;
+}
+
+.scroll-preview-mark[data-scroll-mark=layers]::after { background: linear-gradient(155deg, #586fa3 47%, #283a65 48%); }
+
+.scroll-preview-mark:is([data-scroll-mark=scrub], [data-scroll-mark=progress])::before {
+  inset: 46% 15%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--mark-accent) 56%, #6c80cb5e 56%);
+}
+
+.scroll-preview-mark[data-scroll-mark=scrub]::after { inset: 40% auto auto 48%; width: 8px; aspect-ratio: 1; border-radius: 50%; background: #eef1ff; box-shadow: 0 0 7px var(--mark-accent); }
+.scroll-preview-mark[data-scroll-mark=progress]::after { inset: 28% 15% auto; height: 18%; border-block: 1px solid #8f9fd36e; }
+
+.scroll-preview-mark[data-scroll-mark=pin]::before {
+  inset: 17% 39% 30%;
+  border: 1px solid var(--mark-ink);
+  border-radius: 62% 62% 62% 0;
+  transform: rotate(-45deg);
+  background: radial-gradient(circle at 50% 48%, #cfd9ff 0 15%, transparent 16%);
+}
+.scroll-preview-mark[data-scroll-mark=pin]::after { inset: auto 28% 19%; height: 1px; background: var(--mark-line); }
+
+.scroll-preview-mark[data-scroll-mark=story]::before {
+  inset: 17% 14%;
+  background:
+    linear-gradient(var(--mark-line), var(--mark-line)) 13% 48% / 1px 73% no-repeat,
+    radial-gradient(circle, var(--mark-ink) 0 1px, transparent 1.5px) 7% 0 / 5px 33.3% repeat-y,
+    repeating-linear-gradient(to bottom, var(--mark-accent) 0 1px, transparent 1px 9px) 90% 46% / 57% 90% no-repeat;
+}
+
+.scroll-preview-mark[data-scroll-mark=reveal]::before { inset: 29% 17%; border: 1px dashed var(--mark-line); border-radius: 3px; }
+.scroll-preview-mark[data-scroll-mark=reveal]::after { inset: 42% 33% 26%; border-radius: 3px; background: #8e9de1; box-shadow: 0 -6px 9px #9bafff48; }
+
+.scroll-preview-mark[data-scroll-mark=scale]::before { inset: 17% 24%; border: 1px dashed var(--mark-line); border-radius: 4px; }
+.scroll-preview-mark[data-scroll-mark=scale]::after { inset: 34% 36%; border: 1px solid var(--mark-ink); border-radius: 3px; background: #8c9ff54d; }
+
+.scroll-preview-mark[data-scroll-mark=rotation]::before { inset: 23% 27%; border: 1px solid var(--mark-line); border-left-color: transparent; border-radius: 50%; transform: rotate(27deg); }
+.scroll-preview-mark[data-scroll-mark=rotation]::after { inset: 36% 39%; border: 1px solid var(--mark-ink); border-radius: 2px; transform: rotate(29deg); background: #9fb4f740; }
+
+.scroll-preview-mark[data-scroll-mark=stack]::before { inset: 31% 25%; border: 1px solid #c8d3ff; border-radius: 3px; background: #6378bb; box-shadow: 2px 3px 0 #8ca0dd, 4px 6px 0 #566aa9, 6px 9px 0 #3a507e; }
+
+.scroll-preview-mark[data-scroll-mark=horizontal]::before {
+  inset: 27% 11%;
+  border-block: 1px solid var(--mark-line);
+  background: repeating-linear-gradient(90deg, #7388d0aa 0 12px, transparent 12px 16px);
+}
+.scroll-preview-mark[data-scroll-mark=horizontal]::after { inset: auto 13% 16% auto; width: 27%; height: 1px; background: var(--mark-ink); }
+
+.scroll-preview-mark[data-scroll-mark=frames]::before {
+  inset: 26% 11%;
+  border: 1px solid var(--mark-ink);
+  background:
+    radial-gradient(circle, #c6d2ff 0 1px, transparent 1.5px) 0 0 / 6px 5px repeat-x,
+    radial-gradient(circle, #c6d2ff 0 1px, transparent 1.5px) 0 100% / 6px 5px repeat-x,
+    repeating-linear-gradient(90deg, #798ed2a8 0 10px, transparent 10px 13px) 0 50% / 100% 42% no-repeat;
+}
+
+.scroll-preview-mark[data-scroll-mark=cube]::before {
+  inset: 18% 26%;
+  clip-path: polygon(50% 0, 98% 23%, 98% 76%, 50% 100%, 2% 76%, 2% 23%);
+  background: conic-gradient(from 60deg at 50% 45%, #a38ad6 0 120deg, #627eca 120deg 240deg, #d0d4ff 240deg);
+}
+.scroll-preview-mark[data-scroll-mark=cube]::after { inset: 47% 49% 19%; width: 1px; background: #e4dfff8c; }
+
+.scroll-preview-mark[data-scroll-mark=snap]::before { inset: 22% 10%; border-block: 1px solid var(--mark-line); background: linear-gradient(90deg, #8c9fe95c 15%, transparent 15% 85%, #8c9fe95c 85%); }
+.scroll-preview-mark[data-scroll-mark=snap]::after { inset: 31% 36%; border: 1px solid var(--mark-ink); border-radius: 2px; background: #8da4ff8a; }

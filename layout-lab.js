@@ -10,7 +10,7 @@
     `<button type="button" class="u-action lesson-button" data-spotlight="${key}">${A.icons.icon('scan-line')}${label}</button>`;
   function lessonControls(key){
     if(key==='header')return `<div class="lesson-controls"><fieldset class="form-segments"><legend>상단바 형태</legend>${barChoices.map(([value,label])=>`<label><input type="radio" name="bar-shape" value="${value}"><span>${label}</span></label>`).join('')}</fieldset></div>`;
-    if(key==='sidebar')return `<div class="lesson-controls"><button type="button" class="u-action rail-switch" data-rail-toggle aria-pressed="false">${A.icons.icon('panel-left')}<span>사이드바 접기</span></button><p class="mobile-rail-note">좁은 화면에서는 상단 탐색 메뉴로 바뀌어.</p></div>`;
+    if(key==='sidebar')return `<div class="lesson-controls"><button type="button" class="u-action rail-switch" data-rail-toggle aria-pressed="false">${A.icons.icon('panel-left')}<span>사이드바 접기</span></button><p class="mobile-rail-note">좁은 화면에서는 상단 탐색 메뉴로 바뀝니다.</p></div>`;
     return '';
   }
   function render(root,tiles){
@@ -21,11 +21,11 @@
       <div class="layout-lead">
         <p class="lab-eyebrow" lang="en">Interface anatomy</p>
         <h1>레이아웃 실험실</h1>
-        <p>앱을 이루는 영역의 이름을 알아보고, 지금 보고 있는 화면에서 찾아봐.</p>
+        <p>구조 지도에서 영역을 선택해 실제 화면의 위치와 역할을 확인하세요.</p>
         <div class="layout-lead-actions"><button class="u-action primary" type="button" data-spotlight="tour">${A.icons.icon('play')}가이드 투어</button><a class="u-action" href="#catalog/component">컴포넌트 살펴보기</a></div>
       </div>
       <div class="layout-map">
-        <div class="map-title"><span>화면 구조 지도</span><span>누르면 실제 위치를 강조해</span></div>
+        <div class="map-title"><span>화면 구조 지도</span><span>누르면 실제 위치를 표시합니다</span></div>
         <div class="layout-diagram">
           ${mapButton('sidebar','rail','panel-left','사이드바')}
           ${mapButton('header','bar','panel-top','상단바')}
@@ -34,7 +34,8 @@
           ${mapButton('dock','dock','shapes','하단 도크')}
         </div>
       </div>
-    </section>
+    </section>${A.styleLab.metroExample('layout')}
+    <nav class="learning-links" aria-label="다른 실습으로 이동"><b>직접 비교하기</b><a href="#foundations/color"><i class="learning-colors" aria-hidden="true"></i>색상과 가독성</a><a href="#foundations/menus">${A.icons.icon('chevrons-up-down')}선택과 명령</a><a href="#foundations/tabs">${A.icons.icon('activity')}탭 전환 6종</a></nav>
     <section class="u-section lesson-section" aria-labelledby="structure-title"><div class="u-section-title"><h2 id="structure-title">화면의 구성과 동작</h2><a href="#catalog/effect">글래스와 재질</a></div>
       <div class="lesson-grid">${core.map(key=>{
         const item=getLesson(key);
@@ -45,14 +46,16 @@
     </section>
     <section class="responsive-guide" aria-labelledby="responsive-heading">
       <div><h2 id="responsive-heading">반응형 레이아웃 <span lang="en">Responsive Layout</span></h2>
-      <p>화면에 쓸 수 있는 너비에 맞춰 같은 내용을 다시 배치하는 방식이야. UI2YA에서는 화면이 좁아지면 왼쪽 탐색이 상단으로 이동하고, 나란히 보이던 작업 영역이 위아래로 쌓여.</p>
-      <a class="u-action" href="#item/LAY-0003">미리보기 너비 조절해 보기</a></div>
+      <p>화면에 쓸 수 있는 너비에 맞춰 같은 내용을 다시 배치하는 방식입니다. UI2YA에서는 화면이 좁아지면 왼쪽 탐색이 상단으로 이동하고, 나란히 보이던 작업 영역이 위아래로 쌓입니다.</p>
+      <a class="u-action" href="#item/LAY-0003">미리보기 너비 조절해 보기</a> <a class="u-action" href="#foundations/space">정렬과 여백 비교</a></div>
     </section>
     <section class="u-section"><div class="u-section-title"><h2>작업공간 예제</h2></div>
       <div class="layout-motion-links">
         <a class="u-action" href="#motion/MOT-0025">Layout Reflow · 재배치</a>
         <a class="u-action" href="#motion/MOT-0028">Shared Element · 공유 요소</a>
         <a class="u-action" href="#item/LAY-1120">Sticky Inspector · 고정 조절 패널</a>
+        <a class="u-action" href="#motion/MOT-0031">Pinned Section · 고정 구간</a>
+        <a class="u-action" href="#motion/MOT-0052">Scrollytelling · 스크롤 스토리텔링</a>
       </div>
     </section>${tiles}`;
     sync();
@@ -79,7 +82,7 @@
       return true;
     }
     if(item.key==='collapse-demo'){
-      root.innerHTML=`<button type="button" data-rail-toggle class="u-action rail-switch" aria-pressed="false">${A.icons.icon('panel-left')}<span>사이드바 접기</span></button><p>데스크톱 너비에서 실제 탐색 영역을 접어 봐.</p>`;
+      root.innerHTML=`<button type="button" data-rail-toggle class="u-action rail-switch" aria-pressed="false">${A.icons.icon('panel-left')}<span>사이드바 접기</span></button><p>데스크톱 너비에서 실제 탐색 영역을 접어 보세요.</p>`;
       sync();return true;
     }
     if(item.key==='split-demo'){
@@ -99,16 +102,10 @@
     }
     return false;
   }
-  function materialCompare(){
-    return `<div class="material-comparison">
-      <figure><div class="material-example solid-material"><div>패널 내용</div></div><figcaption>불투명 패널</figcaption></figure>
-      <figure><div class="material-example single-material"><div>패널 내용</div></div><figcaption>개별 글래스 패널</figcaption></figure>
-      <figure><div class="material-example glass-system"><i></i><div>패널 내용</div><b></b></div><figcaption>글래스모피즘 화면</figcaption></figure>
-    </div>`;
-  }
   function effectDemo(root,item){
     if(item.key==='glass-panel'){
-      root.innerHTML=materialCompare()+'<p>두 글래스 예제는 같은 표면 처리야. 세 번째는 도구와 탐색에도 같은 재질을 적용해.</p>';
+      root.innerHTML=A.styleLab.materialCompare();
+      A.styleLab.syncGlass(window.AtlasUI.state);
       return true;
     }
     if(item.key==='surface-opacity'){
@@ -279,5 +276,5 @@
       window.AtlasUI.applyTheme();
     }
   });
-  A.layoutLab={render,sync,showButton,layoutDemo,effectDemo,materialCompare};
+  A.layoutLab={render,sync,showButton,layoutDemo,effectDemo};
 })();

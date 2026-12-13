@@ -2,6 +2,7 @@
 (() => {
   const A = window.Atlas;
   const {assets,rows,licenses}=window.UI2YAIconAssets;
+  assets.lucide.palette='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 1 10-10 4 4 0 0 1-4 4h-2.2a1.8 1.8 0 0 0-1.27 3.07A1.72 1.72 0 0 1 13.3 22Z"/><circle cx="7" cy="12" r=".5"/><circle cx="9" cy="7" r=".5"/><circle cx="14" cy="6" r=".5"/><circle cx="17" cy="10" r=".5"/></svg>';
   const libraries=[
     ['lucide','Lucide','https://lucide.dev/icons/','ISC · Feather 일부 MIT','둥근 선 끝과 일관된 스트로크','https://lucide.dev/license','lucide-icons/lucide','icons/{name}.svg'],
     ['tabler','Tabler','https://tabler.io/icons','MIT','넓은 범위의 24px 아웃라인 아이콘','https://github.com/tabler/tabler-icons/blob/main/LICENSE','tabler/tabler-icons','icons/outline/{name}.svg'],
@@ -32,7 +33,7 @@
     });
     root.querySelectorAll('#primary-nav a').forEach(link=>{
       const name=link.querySelector('[data-icon]')?.dataset.icon;
-      if(name)link.title=name+' · Lucide';
+      if(name)link.title=name==='palette'?'palette · Lucide 계열 변형':name+' · Lucide';
     });
   }
   function sourceURL(lib,name){
@@ -57,10 +58,10 @@
   }
   function render(root,query){
     const h=A.html;
-    root.innerHTML=`<div class="section-head"><div><h1>아이콘 라이브러리</h1><p>같은 기능의 아이콘을 비교하고, 사용할 라이브러리와 아이콘 이름을 찾아봐.</p></div></div>
+    root.innerHTML=`<div class="section-head"><div><h1>아이콘 라이브러리</h1><p>같은 기능의 아이콘을 비교하고, 사용할 라이브러리와 아이콘 이름을 찾아보세요.</p></div></div>
       <section class="library-notes" aria-labelledby="library-title">
         <h2 id="library-title">공식 라이브러리와 이용 조건</h2>
-        <p>개인·상업적 이용이 가능해. 배포할 때는 라이브러리별 라이선스 고지를 확인해 줘.</p>
+        <p>개인·상업적 이용이 가능합니다. 배포할 때는 라이브러리별 라이선스 고지를 확인해 줍니다.</p>
         <ul class="library-index">${libraries.map(([key,label,url,license,detail,licenseURL])=>`
           <li><a class="library-name" href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>
             <span class="library-feature">${detail}</span>
@@ -69,12 +70,12 @@
       </section>
       <section class="icon-compare" aria-labelledby="icon-compare-title">
         <div class="u-section-title"><h2 id="icon-compare-title">아이콘 비교표</h2></div>
-        <p class="icon-guide">아이콘을 누르면 정확한 이름과 원본 링크를 볼 수 있어.</p>
+        <p class="icon-guide">아이콘을 누르면 정확한 이름과 원본 링크를 볼 수 있습니다.</p>
         <div class="icon-toolbar">
           <label>아이콘 검색 <input type="search" data-icon-search placeholder="예: 검색, calendar, chevron" value="${h(query||'')}"></label>
           <label>라이브러리 <select data-icon-filter><option value="">전체 라이브러리</option>${libraries.map(([id,label])=>`<option value="${id}">${label}</option>`).join('')}</select></label>
         </div>
-        <p class="icon-scroll-hint" data-icon-scroll hidden>표를 옆으로 밀어 나머지 종류를 비교해.</p>
+        <p class="icon-scroll-hint" data-icon-scroll hidden>표를 옆으로 밀어 나머지 종류를 비교합니다.</p>
         <div class="icon-results" data-icon-results></div>
         <div class="icon-details" id="icon-details" popover aria-labelledby="icon-detail-name"></div>
       </section>`;
@@ -114,7 +115,7 @@
               aria-label="${label} ${h(row.label)} · ${h(name)}" title="${h(name)}" aria-controls="icon-details" aria-expanded="false">${glyph}</button></td>`
               :'<td><span aria-label="예시 없음">–</span></td>';
           }).join('')}</tr>`).join('')}</tbody>
-        </table></div>`:'<p class="u-empty">해당하는 아이콘이 없어. 검색어 또는 라이브러리를 바꿔 봐.</p>';
+        </table></div>`:'<p class="u-empty">해당하는 아이콘이 없습니다. 검색어 또는 라이브러리를 바꿔 보세요.</p>';
       showScrollHint();
     }
     function closeDetail(restoreFocus=false){

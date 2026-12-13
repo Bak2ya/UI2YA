@@ -56,9 +56,10 @@ try {
   };
   await open('', '.layout-intro');
   const nav=page.locator('#primary-nav a');
-  assert.deepEqual(await nav.allTextContents(),['레이아웃','컴포넌트','모션 실험실','UX 패턴','즐겨찾기','아이콘 라이브러리']);
-  assert.equal(await nav.locator('svg').count(),6);
-  assert.equal(await nav.first().getAttribute('title'),'layout-template · Lucide');
+  assert.deepEqual(await nav.allTextContents(),['디자인 기초','레이아웃','컴포넌트','모션 실험실','UX 패턴','즐겨찾기','아이콘 라이브러리','AI 디자인 스킬']);
+  assert.equal(await nav.locator('svg').count(),8);
+  assert.equal(await nav.first().getAttribute('title'),'palette · Lucide 계열 변형');
+  assert.equal(await nav.nth(1).getAttribute('title'),'layout-template · Lucide');
   const headerLesson=page.locator('[data-lesson=header]');
   const sidebarLesson=page.locator('[data-lesson=sidebar]');
   assert.equal(await headerLesson.locator('[name=bar-shape]').count(),4);
@@ -143,7 +144,7 @@ try {
 
   for(const width of [1440,900,390,320]){
     await page.setViewportSize({width,height:1000});
-    for(const style of ['flat2','glass','material-you','neo-brutal']){
+    for(const style of ['flat2','glass','material-you','neo-brutal','metro','neumorphic']){
       await page.locator(`[data-select-style="${style}"]`).click();
       for(const mode of ['light','dark']){
         await page.locator(`.topbar [data-mode="${mode}"]`).click();
@@ -174,7 +175,7 @@ try {
   });
   assert.ok(panelBounds.left>=0&&panelBounds.top>=0&&panelBounds.right<=panelBounds.width+1&&panelBounds.bottom<=panelBounds.height+1,
     `settings popover is bounded by a short viewport (${JSON.stringify(panelBounds)})`);
-  assert.equal(await settings.locator('input[type=color]').count(),3);
+  assert.equal(await settings.locator('input[type=color]').count(),4);
   await settings.getByRole('slider',{name:'배경 흐림'}).fill('19');
   assert.equal(await settings.locator('[data-blur-output]').textContent(),'19px');
   await page.keyboard.press('Escape');
@@ -194,7 +195,7 @@ try {
   await page.locator('#entry-MOT-0015').waitFor();
   await page.locator('#entry-MOT-0015 a[href="#motion/MOT-0015"]').click();
   assert.equal(await page.locator('#lab-heading').textContent(),'슬라이딩 인디케이터');
-  console.log('PASS 32 theme and width combinations, responsive demo, mobile drawers, short popover and search');
+  console.log('PASS 48 theme and width combinations, responsive demo, mobile drawers, short popover and search');
 
   await page.setViewportSize({width:1440,height:1000});
   await page.locator('[data-select-style=flat2]').click();
@@ -365,9 +366,208 @@ try {
   await phone.locator('#icon-details:popover-open').waitFor();
   await phone.getByRole('button',{name:'아이콘 상세 닫기'}).tap();
   await phone.locator('#icon-details:popover-open').waitFor({state:'hidden'});
+  await phone.goto(url+'/UI2YA.html#motion/MOT-0052');
+  const touchViewport=phone.locator('[data-scroll-viewport]');
+  await touchViewport.scrollIntoViewIfNeeded();
+  const mobileBounds=await touchViewport.boundingBox();
+  const touch=await touchContext.newCDPSession(phone);
+  const x=Math.round(mobileBounds.x+mobileBounds.width/2), y=Math.round(mobileBounds.y+mobileBounds.height*.8);
+  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+  for(const offset of [25,50,75,100,125]){
+    await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-offset}]});
+  }
+  await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await phone.waitForFunction(()=>document.querySelector('[data-scroll-viewport]').scrollTop>25);
   await touchContext.close();
+
+  await page.setViewportSize({width:1440,height:1000});
+  await open('#catalog/component','.component-tabs');
+  const styleButtons=page.locator('#quick-styles [data-select-style]');
+  const styleSignatures=()=>styleButtons.evaluateAll(buttons=>buttons.map(button=>{
+    const css=getComputedStyle(button);
+    return [css.background,css.borderRadius,css.borderWidth,css.boxShadow];
+  }));
+  await page.locator('.topbar [data-mode=light]').click();
+  await page.mouse.move(500,200);
+  const markers=await styleSignatures();
+  assert.equal(await styleButtons.count(),6);
+  assert.equal(new Set(markers.map(JSON.stringify)).size,6);
+  await page.locator('[data-select-style=metro]').click();
+  await page.mouse.move(500,200);
+  assert.deepEqual(await styleSignatures(),markers);
+  await open('#layout','.metro-home');
+  await page.locator('.metro-home [data-metro-update]').click();
+  assert.equal(await page.locator('.metro-home [data-metro-count]').textContent(),'3');
+  await page.locator('.metro-home .metro-tile-record').click();
+  assert.match(await page.locator('.metro-home [data-metro-detail]').textContent(),/변경 이력/);
+  await screenshot('metro-layout');
+  await page.locator('[data-select-style=neumorphic]').click();
+  await page.locator('[data-style-info=neumorphic]').click();
+  const soft=page.locator('.soft-example');
+  const contrast=await soft.evaluate(el=>{
+    const tokens=getComputedStyle(el);
+    const luminance=color=>[1,3,5].map(offset=>parseInt(color.slice(offset,offset+2),16)/255)
+      .map(channel=>channel<=.04045?channel/12.92:((channel+.055)/1.055)**2.4)
+      .reduce((sum,value,index)=>sum+value*[.2126,.7152,.0722][index],0);
+    const paper=luminance(tokens.getPropertyValue('--soft-paper').trim());
+    return ['--soft-text','--soft-line'].map(key=>{
+      const other=luminance(tokens.getPropertyValue(key).trim());
+      return (Math.max(other,paper)+.05)/(Math.min(other,paper)+.05);
+    });
+  });
+  assert.ok(contrast[0]>=4.5,`soft text contrast ${contrast[0]}`);
+  assert.ok(contrast[1]>=3,`soft control outline contrast ${contrast[1]}`);
+  const press=soft.locator('[data-soft-press]');
+  await press.click();
+  assert.equal(await press.getAttribute('aria-pressed'),'true');
+  assert.match(await press.evaluate(el=>getComputedStyle(el).boxShadow),/inset/);
+  await soft.getByRole('switch',{name:'조명'}).check();
+  await soft.getByRole('textbox',{name:'프로젝트 이름'}).fill('뉴모피즘 예제');
+  await screenshot('neumorphism-controls');
+  await page.keyboard.press('Escape');
+  await page.locator('[data-select-style=glass]').click();
+  await open('#item/VFX-1101','.glass-comparison');
+  const compare=page.locator('.glass-compare-controls');
+  const glassPanel=page.locator('.single-material.demo-glass-backdrop > div');
+  assert.equal(await compare.locator('[data-glass-setting=glassBackdrop]').inputValue(),'pattern');
+  const backdrop=preset=>compare.locator('[data-glass-setting=glassBackdrop]').selectOption(preset);
+  const renderedBack=()=>glassPanel.evaluate(el=>getComputedStyle(el.parentElement,'::before').backgroundImage);
+  await backdrop('solid');
+  const solid=await renderedBack();
+  await backdrop('pattern');
+  assert.notEqual(await renderedBack(),solid);
+  await backdrop('image');
+  assert.match(await renderedBack(),/url\(/);
+  await compare.locator('[data-glass-setting=blur]').fill('25');
+  assert.equal(await glassPanel.evaluate(el=>getComputedStyle(el).backdropFilter),'blur(25px)');
+  await compare.locator('[data-glass-setting=brightness]').fill('80');
+  assert.equal(await glassPanel.evaluate(el=>getComputedStyle(el.parentElement,'::before').filter),'brightness(0.8)');
+  assert.equal(await glassPanel.evaluate(el=>getComputedStyle(el).filter),'none');
+  await backdrop('pattern');
+  await screenshot('glass-comparison');
+  await open('#catalog/component','.component-live-surface');
+  await must(page.locator('.component-live-surface').first().evaluate(el=>getComputedStyle(el).backdropFilter==='blur(25px)'),'glass token is shared across live components');
+  console.log('PASS six independent style samples, Metro tile and pivot, soft states, real backdrops and shared glass blur');
+
+  await page.locator('[data-select-style=flat2]').click();
+  await open('#motion/MOT-0050','[data-scroll-viewport]');
+  assert.equal(await page.locator('[data-motion-id]').count(),14);
+  const scrollView=page.locator('[data-scroll-viewport]');
+  const scrollTimeline=page.locator('[data-scroll-timeline]');
+  const scrollTo=async value=>{
+    await scrollTimeline.fill(String(value));
+    await page.waitForFunction(n=>document.querySelector('[data-scroll-readout]').textContent===n+'%',value);
+  };
+  const layers=()=>page.locator('[data-scroll-layer]').evaluateAll(elements=>elements.map(el=>el.style.transform));
+  await scrollTo(0);
+  await page.waitForFunction(()=>document.querySelector('[data-scroll-layer]').style.transform);
+  const beforeLayers=await layers();
+  await scrollView.scrollIntoViewIfNeeded();
+  const bounds=await scrollView.boundingBox();
+  const startingBodyScroll=await page.evaluate(()=>scrollY);
+  await page.mouse.move(bounds.x+bounds.width*.5,bounds.y+bounds.height*.55);
+  await page.mouse.wheel(0,300);
+  await page.waitForFunction(()=>document.querySelector('[data-scroll-viewport]').scrollTop>220);
+  assert.equal(await page.evaluate(()=>scrollY),startingBodyScroll);
+  const afterLayers=await layers();
+  assert.notDeepEqual(afterLayers,beforeLayers);
+  assert.equal(new Set(afterLayers).size,3);
+  await page.mouse.wheel(0,-500);
+  await page.waitForFunction(()=>document.querySelector('[data-scroll-viewport]').scrollTop===0);
+  await page.waitForFunction(initial=>[...document.querySelectorAll('[data-scroll-layer]')].every((node,index)=>node.style.transform===initial[index]),beforeLayers);
+  await page.getByRole('button',{name:'깊은 시차',exact:true}).click();
+  assert.equal(await page.locator('[data-scroll-option=travelPx]').inputValue(),'130');
+  await page.locator('[data-copy-item=MOT-0050]').click();
+  assert.match(await page.evaluate(()=>navigator.clipboard.readText()),/trigger=scroll.*"travelPx":130.*"speed":\[0.2,0.5,1\].*preset=깊은 시차/);
+  await page.locator('[data-add=MOT-0050]').click();
+  await page.locator('#dock-toggle').click();
+  assert.match(await page.locator('#prompt-output').inputValue(),/Multi-layer Parallax.*"travelPx":130/);
+  await page.locator('#prompt-clear').click();
+  await page.locator('#dock-toggle').click();
+  await scrollTo(47);
+  await screenshot('three-layer-parallax');
+  await page.reload();
+  assert.equal(await page.locator('[data-scroll-option=travelPx]').inputValue(),'130');
+  assert.equal(await page.getByRole('button',{name:'깊은 시차',exact:true}).getAttribute('aria-pressed'),'true');
+
+  await open('#motion/MOT-0051','[data-scroll-timeline]');
+  await scrollTo(75);
+  const endTransform=await page.locator('.scroll-object').evaluate(el=>el.style.transform);
+  assert.match(endTransform,/rotate\(112\.?\d*deg\)/);
+  await scrollTo(25);
+  await page.waitForFunction(old=>document.querySelector('.scroll-object').style.transform!==old,endTransform);
+  await page.locator('[data-scroll-option=drive]').selectOption('time');
+  const clockStart=await scrollView.evaluate(el=>el.scrollTop);
+  await page.locator('[data-scroll-action=play]').click();
+  await page.waitForFunction(()=>Number(document.querySelector('[data-scroll-region-readout]').textContent.match(/\d+/)?.[0])>5);
+  await page.locator('[data-scroll-action=pause]').click();
+  assert.equal(await page.locator('[data-scroll-action=pause]').isDisabled(),true);
+  assert.equal(await scrollView.evaluate(el=>el.scrollTop),clockStart);
+
+  await open('#motion/MOT-0052','[data-scroll-step]');
+  await page.locator('[data-scroll-step="2"]').click();
+  await page.waitForFunction(()=>document.querySelector('.scroll-object').dataset.highlight==='true');
+  const vertical=()=>scrollView.evaluate(el=>el.querySelector('.scroll-figure').getBoundingClientRect().top-el.getBoundingClientRect().top);
+  assert.ok(Math.abs(await vertical())<3,'story sticks to the scroll viewport');
+  await screenshot('pinned-story');
+  await scrollTo(100);
+  assert.ok(await vertical()<-30,'story leaves the fixed area at the end');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.waitForFunction(()=>document.querySelector('[data-scroll-action=play]').disabled);
+  await page.locator('[data-scroll-step="1"]').click();
+  await page.waitForFunction(()=>document.querySelector('.scroll-object').style.transform==='none'&&document.querySelector('[data-scroll-step="1"]').matches('[aria-current=step]'));
+  await page.emulateMedia({reducedMotion:'no-preference'});
+
+  for(const [item,key] of [['0040','parallax'],['0031','pin'],['0053','scale'],['0054','rotation']]){
+    await open('#motion/MOT-'+item,`[data-scroll-demo=${key}]`);
+    const subject=key==='parallax'?'.scroll-landscape-foreground':'.scroll-object';
+    await page.waitForFunction(selector=>document.querySelector(selector).style.transform,subject);
+    const initial=await page.locator(subject).evaluate(el=>el.style.transform);
+    await scrollTo(75);
+    assert.notEqual(await page.locator(subject).evaluate(el=>el.style.transform),initial,key);
+  }
+
+  await open('#motion/MOT-0055','.scroll-stack-card');
+  await scrollTo(63);
+  assert.equal(await page.locator('.scroll-stack-card').count(),4);
+  assert.equal(await page.locator('.scroll-stack-card').first().evaluate(el=>getComputedStyle(el).position),'sticky');
+  await open('#motion/MOT-0056','.scroll-horizontal-lane');
+  await page.setViewportSize({width:1920,height:1000});
+  await page.getByRole('button',{name:'세 카드',exact:true}).click();
+  await scrollTo(78);
+  await page.waitForFunction(()=>new DOMMatrix(getComputedStyle(document.querySelector('.scroll-horizontal-lane')).transform).m41< -20);
+  await page.setViewportSize({width:1440,height:1000});
+  await open('#motion/MOT-0057','canvas.scroll-frame');
+  await scrollTo(75);
+  await page.waitForFunction(()=>Number(document.querySelector('canvas.scroll-frame').dataset.frame)>8);
+  await open('#motion/MOT-0058','.scroll-cube');
+  await scrollTo(49);
+  assert.equal(await page.locator('.scroll-cube > span').count(),6);
+  await open('#motion/MOT-0023','.scroll-snap-card');
+  assert.equal(await scrollView.evaluate(el=>getComputedStyle(el).scrollSnapType),'y mandatory');
+  await open('#motion/MOT-0059','.scroll-progress-strip');
+  await scrollTo(100);
+  assert.equal(await page.locator('.scroll-progress-strip progress').getAttribute('value'),'100');
+  await open('#motion/MOT-0041','.scroll-reveal-card');
+  await scrollTo(100);
+  await page.waitForFunction(()=>document.querySelector('.scroll-reveal-card:last-child').dataset.revealed==='true');
+
+  await page.setViewportSize({width:390,height:844});
+  await open('#motion/MOT-0050','[data-scroll-viewport]');
+  await scrollView.focus();
+  await page.keyboard.press('PageDown');
+  await page.waitForFunction(()=>document.querySelector('[data-scroll-viewport]').scrollTop>20);
+  await must(page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'scroll lab fits a mobile viewport');
+  await screenshot('scroll-lab-mobile');
+  await open('#skills','.design-skill-grid');
+  await page.locator('[data-skill-copy="1"]').click();
+  assert.match(await page.evaluate(()=>navigator.clipboard.readText()),/전경, 중경, 배경/);
+  console.log('PASS scroll wheel and reversal, preset/clipboard/dock, pin, reduced motion, stack, horizontal, frames, 3D, snap, reveal, progress, keyboard and skills');
   assert.deepEqual(failures,[]);
   console.log('PASS icon matrix, licenses, search, copy, focus, 320px sticky column, touch, source and standalone, no console errors');
+} catch(error) {
+  if(failures.length)console.error(failures);
+  throw error;
 } finally {
   await browser?.close();
   server.close();

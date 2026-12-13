@@ -4,8 +4,7 @@
   const $=selector=>document.querySelector(selector);
   const strip=$('#quick-styles'),drawer=$('#motion-drawer'),help=$('#ui-learn-popover');
   const settings=$('#design-popover'),settingsToggle=$('#settings-toggle');
-  const styleLabels=[['flat2','모던'],['glass','글래스'],['material-you','머티리얼'],['neo-brutal','네오브루탈']];
-  strip.innerHTML=styleLabels.map(([id,name])=>`<div class="style-choice"><button type="button" data-select-style="${id}" aria-pressed="false" title="${name} · Press Feedback, Surface Transition" data-help="style-motion">${name}</button><button type="button" class="style-info" data-style-info="${id}" aria-controls="motion-drawer" aria-expanded="false" aria-label="${name} 스타일 설명">?</button></div>`).join('');
+  strip.innerHTML='<span class="style-strip-label">스타일</span>'+A.styleLab.styles.map(([id,name])=>`<div class="style-choice" data-style-choice="${id}"><button type="button" data-select-style="${id}" aria-pressed="false" title="${name} · Press Feedback, Surface Transition" data-help="style-motion"><span class="style-sample-symbol" aria-hidden="true"></span><span>${name}</span><span class="style-selected-mark" aria-hidden="true">${A.icons.icon('check')}</span></button><button type="button" class="style-info" data-style-info="${id}" aria-controls="motion-drawer" aria-expanded="false" aria-label="${name} 스타일 설명">?</button></div>`).join('');
   $('#design-editor').innerHTML=U.themeEditor();
   A.icons.decorate(document);
 
@@ -87,8 +86,6 @@
     if(control.matches('[data-editor-accent]'))U.state.colors[U.state.style]=control.value;
     else if(control.matches('[data-editor-bg]'))U.state.backgrounds[U.state.style]=control.value;
     else if(control.matches('[data-editor-surface]'))U.state.surfaces[U.state.style]=control.value;
-    else if(control.matches('[data-editor-opacity]'))U.state.opacity=+control.value;
-    else if(control.matches('[data-editor-blur]'))U.state.blur=+control.value;
     else if(control.matches('[data-editor-mode]'))U.state.mode=control.value;
     else if(control.matches('[data-editor-density]'))U.state.density=control.value;
     else return;
@@ -139,11 +136,11 @@
 
   const info={
     card:['컴포넌트','Component Demo','',''],
-    search:['확장형 검색','Expandable Search / Expanding Search Field','검색 패턴의 이름이야. 너비는 Width Expansion으로 바뀌고 초점은 입력란으로 이동해.','MOT-0044'],
-    mode:['표시 모드','Segmented Control · Sliding Indicator','지금 선택한 모드에 맞춰 선택 배경이 이동해.','MOT-0015'],
-    'style-motion':['디자인 스타일 선택','Press Feedback · Surface Transition','누를 때 잠깐 작아지고, 선택한 디자인의 색과 표면이 적용돼.','MOT-0003'],
+    search:['확장형 검색','Expandable Search / Expanding Search Field','검색 패턴의 이름입니다. 너비는 Width Expansion으로 바뀌고 초점은 입력란으로 이동합니다.','MOT-0044'],
+    mode:['표시 모드','Segmented Control · Sliding Indicator','지금 선택한 모드에 맞춰 선택 배경이 이동합니다.','MOT-0015'],
+    'style-motion':['디자인 스타일 선택','Press Feedback · Surface Transition','누를 때 잠깐 작아지고, 선택한 디자인의 색과 표면이 적용됩니다.','MOT-0003'],
     color:['색상 견본','Color Swatch / Color Picker','원을 누르면 플랫폼에서 제공하는 색상 선택기가 열려.','CMP-0022'],
-    segment:['세그먼트 컨트롤','Segmented Control · Sliding Indicator','연결된 선택지 중 하나를 선택하면 배경이 움직여.','MOT-0015'],
+    segment:['세그먼트 컨트롤','Segmented Control · Sliding Indicator','연결된 선택지 중 하나를 선택하면 배경이 움직입니다.','MOT-0015'],
   };
   let pinned=false,activeHelp=null,hideTimer=0;
   const escape=A.html;
